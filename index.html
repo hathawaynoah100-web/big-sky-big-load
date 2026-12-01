@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Big Sky, Big Load</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a night drive across Montana. Full-height chapters, the sky color shifts per chapter, a power-line trail tracks progress. */
+:root {
+  --night: #0B1320;
+  --scene: #0B1320;
+  --ink: #EAF0F4;
+  --muted: #93A7B6;
+  --line: rgba(234,240,244,.14);
+  --panel: rgba(234,240,244,.06);
+  --amber: #F2A541;
+  --teal: #45B9C6;
+  --rust: #D9634A;
+  --sage: #93BC84;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--scene);
+  color: var(--ink);
+  font: 400 clamp(16px, 1.1vw + 10px, 19px)/1.55 var(--body);
+  transition: background-color 1.4s ease;
+  overflow-x: hidden;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--scene); }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+main { position: relative; z-index: 1; }
+.ch {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding-block: 12vh;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { width: min(1080px, 100%); margin-inline: auto; display: grid; gap: 28px; min-width: 0; padding-right: 56px; }
+
+.eyebrow { font: 600 13px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent, var(--amber)); }
+h1, h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .92; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: clamp(56px, 10vw, 148px); }
+h2 { font-size: clamp(44px, 7vw, 104px); }
+h1 em, h2 em { font-style: normal; color: var(--accent, var(--amber)); }
+p { margin: 0; max-width: 62ch; }
+.muted { color: var(--muted); }
+.src { font: 400 12px/1.5 var(--mono); color: var(--muted); }
+
+/* hero */
+.hero .byline { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 400 14px/1.4 var(--mono); color: var(--muted); }
+.hero .q { font-size: clamp(20px, 2vw, 26px); max-width: 30ch; }
+.go { display: inline-flex; align-items: center; gap: 12px; font: 600 14px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--night); background: var(--amber); border: 0; padding: 16px 22px; border-radius: 999px; cursor: pointer; justify-self: start; }
+.go:focus-visible, .trail a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.go svg { width: 16px; height: 16px; }
+
+/* route: Austin to Bozeman */
+.route { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; }
+.stop { border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: 24px; min-width: 0; }
+.stop b { display: block; font: 800 clamp(30px, 4vw, 52px)/1 var(--display); text-transform: uppercase; }
+.stop span { color: var(--muted); }
+.road { width: clamp(60px, 10vw, 140px); height: 4px; background: repeating-linear-gradient(90deg, var(--amber) 0 14px, transparent 14px 24px); border-radius: 2px; animation: drive 1.2s linear infinite; }
+@keyframes drive { to { background-position: 24px 0; } }
+
+/* thesis */
+.thesis { font: 400 clamp(22px, 2.4vw, 32px)/1.35 var(--body); max-width: 34ch; border-left: 3px solid var(--amber); padding-left: 24px; }
+.four { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { font: 600 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 10px 14px; border-radius: 999px; border: 1px solid currentColor; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.stat { border-top: 2px solid var(--c, var(--amber)); padding-top: 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.stat .n { font: 900 clamp(48px, 6vw, 84px)/.9 var(--display); color: var(--c, var(--amber)); font-variant-numeric: tabular-nums; }
+.stat .n small { font-size: .45em; }
+.stat b { font-weight: 600; }
+
+/* grid bars */
+.bars { display: grid; gap: 22px; }
+.bar { display: grid; gap: 8px; }
+.bar .lab { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bar .lab b { font: 800 clamp(28px, 3.4vw, 44px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.track { height: 34px; background: var(--panel); border-radius: 6px; overflow: hidden; }
+.fill { height: 100%; width: var(--w); background: var(--c); border-radius: 6px; transform-origin: left; }
+.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 14px; height: 240px; border-bottom: 1px solid var(--line); }
+.col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.col .v { font: 600 13px/1.2 var(--mono); text-align: center; margin-bottom: 6px; color: var(--ink); }
+.col .b { height: var(--h); background: var(--muted); border-radius: 4px 4px 0 0; transform-origin: bottom; }
+.col .b.hot { background: linear-gradient(to top, var(--amber) 0 calc(325 / 580 * 100%), rgba(242,165,65,.35) calc(325 / 580 * 100%)); }
+.years { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; font: 400 12px/1.3 var(--mono); color: var(--muted); text-align: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+
+/* quote */
+blockquote { margin: 0; font: 800 clamp(34px, 5vw, 72px)/1 var(--display); text-transform: uppercase; max-width: 18ch; text-wrap: balance; }
+blockquote::before { content: "\201C"; display: block; color: var(--accent); font-size: 1.6em; line-height: .6; }
+cite { font: 400 14px/1.4 var(--mono); color: var(--muted); font-style: normal; }
+.defs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.def { border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: 22px; display: grid; gap: 8px; }
+.def dt { font: 600 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.def dd { margin: 0; }
+
+/* water */
+.tank { position: relative; height: 320px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--panel); }
+.tank .level { position: absolute; inset: auto 0 0; height: 78%; background: linear-gradient(to top, rgba(69,185,198,.55), rgba(69,185,198,.2)); transform-origin: bottom; }
+.tank svg { position: absolute; left: 0; top: -18px; width: 200%; height: 24px; animation: wave 6s linear infinite; }
+@keyframes wave { to { transform: translateX(-50%); } }
+.tank .read { position: absolute; inset: 24px; display: grid; align-content: end; gap: 6px; }
+.tank .read .n { font: 900 clamp(52px, 8vw, 110px)/.9 var(--display); }
+.flow { display: grid; gap: 14px; }
+.flow div { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
+.flow i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 600 14px/1 var(--mono); font-style: normal; background: var(--c); color: var(--night); }
+
+/* counter */
+.sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.side { border-radius: 22px; padding: 28px; display: grid; gap: 16px; align-content: start; }
+.side.pro { border: 1px solid rgba(147,188,132,.4); background: rgba(147,188,132,.07); }
+.side.con { background: var(--ink); color: var(--night); }
+.side h3 { margin: 0; font: 600 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.side.pro h3 { color: var(--sage); }
+.side.con h3 { color: var(--rust); }
+.side ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.side li b { display: block; }
+.side.con q { font: 800 clamp(28px, 3.2vw, 44px)/1 var(--display); text-transform: uppercase; quotes: "\201C" "\201D"; }
+
+/* verdict */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { border-radius: 16px; padding: 22px 16px; text-align: center; font: 900 clamp(26px, 3.4vw, 44px)/1 var(--display); text-transform: uppercase; color: var(--night); background: var(--c); }
+.ask { display: grid; gap: 12px; }
+.ask li { max-width: 60ch; }
+
+/* added detail */
+.note { font: 400 13px/1.5 var(--mono); color: var(--muted); border-left: 2px solid var(--line); padding-left: 12px; max-width: 70ch; }
+.note b { color: var(--accent, var(--amber)); font-weight: 600; }
+.pull { font: 400 clamp(17px, 1.4vw, 21px)/1.45 var(--body); font-style: italic; max-width: 60ch; }
+.pull small { display: block; font: 400 12px/1.5 var(--mono); font-style: normal; color: var(--muted); margin-top: 6px; }
+.terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.terms .def dd b { display: block; font: 800 clamp(22px, 2.2vw, 30px)/1.05 var(--display); text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
+.eff { display: grid; grid-template-columns: auto auto 1fr; gap: 12px 28px; align-items: center; border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: 20px 24px; }
+.eff .n { font: 900 clamp(40px, 4.4vw, 60px)/.9 var(--display); color: var(--c); }
+.eff .n small { display: block; font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.states { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.states span { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(147,188,132,.5); color: var(--sage); }
+.states span.mt { background: var(--sage); color: var(--night); }
+.trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.trust div { border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 6px; font-size: 14px; align-content: start; }
+.trust b { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+
+/* questions */
+.mainq { font: 800 clamp(26px, 3.2vw, 44px)/1.1 var(--display); color: var(--ink); max-width: 24ch; }
+.qs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: q; }
+.qs a { display: grid; gap: 8px; align-content: start; border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: 20px; color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s; }
+.qs a:hover { border-color: var(--c); transform: translateY(-2px); }
+.qs a::before { counter-increment: q; content: "0" counter(q); font: 900 34px/1 var(--display); color: var(--c); }
+.qs b { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.qs span { font-size: 17px; line-height: 1.35; }
+.qs small { font: 400 12px/1 var(--mono); color: var(--muted); }
+
+/* refs */
+.refs { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.refs li { padding-left: 2em; text-indent: -2em; overflow-wrap: anywhere; }
+.refs a { color: var(--ink); }
+
+/* trail */
+.trail { position: fixed; z-index: 5; right: max(14px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: grid; gap: 14px; justify-items: end; }
+.trail::before { content: ""; position: absolute; right: 6px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.trail a { position: relative; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.trail a span { opacity: 0; transform: translateX(6px); transition: .25s; white-space: nowrap; }
+.trail a:hover span, .trail a.on span { opacity: 1; transform: none; }
+.trail a::after { content: ""; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--muted); background: var(--scene); transition: .3s; }
+.trail a.on { color: var(--ink); }
+.trail a.on::after { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 14px var(--amber); }
+.keys { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .08em; }
+.keys kbd { border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; font: inherit; }
+
+/* scroll-driven transitions: content is fully visible where these aren't supported */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rv { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .rv.d1 { animation-range: entry 10% entry 80%; }
+    .rv.d2 { animation-range: entry 20% entry 90%; }
+    .fill { animation: grow linear both; animation-timeline: view(); animation-range: entry 30% cover 45%; }
+    .col .b { animation: up linear both; animation-timeline: view(); animation-range: entry 30% cover 45%; }
+    .tank .level { animation: up linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
+    .tile { animation: pop linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+  }
+}
+@keyframes rise { from { opacity: .12; transform: translateY(60px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes up { from { transform: scaleY(0); } }
+@keyframes pop { from { transform: translateY(40px) rotate(-4deg); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .road, .tank svg { animation: none; } body { transition: none; } }
+
+@media (max-width: 760px) {
+  .wrap { padding-right: 28px; }
+  .stats, .split, .sides, .defs, .terms, .trust { grid-template-columns: 1fr; }
+  .qs { grid-template-columns: 1fr 1fr; }
+  .eff { grid-template-columns: 1fr 1fr; }
+  .eff p { grid-column: 1 / -1; }
+  .route { grid-template-columns: 1fr; }
+  .road { width: 4px; height: 50px; justify-self: center; background: repeating-linear-gradient(180deg, var(--amber) 0 14px, transparent 14px 24px); animation: none; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trail a span { display: none; }
+  .keys { display: none; }
+  .cols { height: 200px; }
+}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<nav class="trail" aria-label="Chapters"></nav>
+<div class="keys" aria-hidden="true"><kbd>&darr;</kbd> / <kbd>space</kbd> next &nbsp; <kbd>&uarr;</kbd> back</div>
+
+<main>
+  <section class="ch hero" id="start" data-scene="#0B1320" data-label="Start" style="--accent: var(--amber)">
+    <div class="wrap">
+      <div class="eyebrow rv">WRIT 101W &middot; Multimodal Research Project</div>
+      <h1 class="rv d1">AI data centers <em>in Montana</em></h1>
+      <p class="q rv d2 muted">Do the pros outweigh the cons when it comes to AI data centers in Montana?</p>
+      <div class="byline rv d2"><span>Noah Hathaway</span><span>Michelle Holt</span><span>Montana State University</span><span>Dec 1, 2026</span></div>
+      <button class="go" id="begin" type="button">Start the trip <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M3 9l5 5 5-5"/></svg></button>
+    </div>
+  </section>
+
+  <section class="ch" id="why" data-scene="#14202F" data-label="Why" style="--accent: var(--amber)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 1 &middot; Why this topic</div>
+      <h2 class="rv d1">From one boom town <em>to another</em></h2>
+      <div class="route rv d2">
+        <div class="stop"><b>Austin, TX</b><span>Where I grew up</span></div>
+        <div class="road" aria-hidden="true"></div>
+        <div class="stop"><b>Bozeman, MT</b><span>Where I go to school (MSU)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="thesis" data-scene="#1A1A2E" data-label="Thesis" style="--accent: var(--amber)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 2 &middot; My answer</div>
+      <p class="thesis rv d1">Because AI data centers strain power grids, raise utility costs, use large amounts of water, and create few lasting jobs, their costs outweigh their benefits in most communities.</p>
+      <div class="four rv d2">
+        <span class="chip" style="color: var(--amber)">Power grid</span>
+        <span class="chip" style="color: var(--rust)">Utility costs</span>
+        <span class="chip" style="color: var(--teal)">Water</span>
+        <span class="chip" style="color: var(--sage)">Jobs</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="questions" data-scene="#1C1A2A" data-label="Questions" style="--accent: var(--amber)">
+    <div class="wrap">
+      <div class="eyebrow rv">The questions I&rsquo;m answering</div>
+      <p class="mainq rv d1">Do the pros outweigh the cons when it comes to AI data centers in Montana?</p>
+      <div class="qs rv d2">
+        <a href="#grid" style="--c: var(--amber)"><b>Power grid</b><span>Do they strain power grids?</span><small>&rarr; Chapter 4</small></a>
+        <a href="#bill" style="--c: var(--rust)"><b>Utility costs</b><span>Do they raise utility costs?</span><small>&rarr; Chapter 5</small></a>
+        <a href="#water" style="--c: var(--teal)"><b>Water</b><span>Do they use large amounts of water?</span><small>&rarr; Chapter 6</small></a>
+        <a href="#other" style="--c: var(--sage)"><b>Jobs</b><span>Do they create lasting jobs?</span><small>&rarr; Chapter 7</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="terms" data-scene="#161C2C" data-label="Key terms" style="--accent: var(--teal)">
+    <div class="wrap">
+      <div class="eyebrow rv">Before we drive &middot; Key terms</div>
+      <h2 class="rv d1">Three words <em>to know</em></h2>
+      <dl class="terms defs rv d2">
+        <div class="def"><dt>Data center</dt><dd><b>A building full of servers</b>Most of its electricity runs the computers. Much of the rest keeps them cool.</dd></div>
+        <div class="def"><dt>MW vs. TWh</dt><dd><b>Speed vs. total</b>Megawatt = how fast power is used right now. Terawatt-hour = total used over time. 1 TWh = 1 million MWh.</dd></div>
+        <div class="def"><dt>Water consumption</dt><dd><b>Used up, not returned</b>Mostly evaporated in cooling. Smaller than withdrawal, which counts all water taken in.</dd></div>
+      </dl>
+      <div class="src rv">Offutt &amp; Zhu (2025), Congressional Research Service; U.S. Energy Information Administration (n.d.); Li et al. (2025)</div>
+    </div>
+  </section>
+
+  <section class="ch" id="coming" data-scene="#221A14" data-label="Arrival" style="--accent: var(--amber)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 3 &middot; What is coming to Montana</div>
+      <h2 class="rv d1">The proposals <em>are huge</em></h2>
+      <div class="stats rv d2">
+        <div class="stat" style="--c: var(--amber)"><div class="n">500<small> MW</small></div><b>Quantica Infrastructure, near Billings</b><span class="muted">Could grow to 1 GW. NorthWestern Energy letter of intent, July 30, 2025.</span></div>
+        <div class="stat" style="--c: var(--teal)"><div class="n">400<small> MW</small></div><b>Two more data centers</b><span class="muted">Including a Sabey Data Center subsidiary in Butte.</span></div>
+        <div class="stat" style="--c: var(--rust)"><div class="n">PSC</div><b>Regulators step in</b><span class="muted">Montana Public Service Commission holds an information meeting. NorthWestern is a monopoly utility.</span></div>
+      </div>
+      <div class="src rv">Szpaller (2025), Daily Montanan</div>
+    </div>
+  </section>
+
+  <section class="ch" id="grid" data-scene="#2A1A0C" data-label="Grid" style="--accent: var(--amber)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 4 &middot; Strain on the power grid</div>
+      <h2 class="rv d1">Almost <em>3&times;</em> today's supply</h2>
+      <div class="split">
+        <div class="bars rv d2">
+          <div class="bar" style="--c: var(--muted); --w: calc(750 / 2100 * 100%)">
+            <div class="lab"><span>NorthWestern's average supply today</span><b>750 MW</b></div>
+            <div class="track"><div class="fill"></div></div>
+          </div>
+          <div class="bar" style="--c: var(--amber); --w: 100%">
+            <div class="lab"><span>Proposed data centers (MEIC estimate)</span><b>2,100+ MW</b></div>
+            <div class="track"><div class="fill"></div></div>
+          </div>
+        </div>
+        <div class="rv d2" style="display:grid; gap:10px; min-width:0">
+          <div class="muted" style="font-size:14px">U.S. data center electricity use (TWh)</div>
+          <div class="cols">
+            <div class="col"><div class="v">58</div><div class="b" style="--h: calc(58 / 580 * 100%)"></div></div>
+            <div class="col"><div class="v">176</div><div class="b" style="--h: calc(176 / 580 * 100%)"></div></div>
+            <div class="col"><div class="v">325&ndash;580</div><div class="b hot" style="--h: 100%"></div></div>
+            <div class="col"><div class="v" style="color: var(--amber)">6.7&ndash;12%</div><div class="v muted" style="font-size:11px">of all U.S. power by 2028</div></div>
+          </div>
+          <div class="years"><span>2014</span><span>2023 (4.4%)</span><span>2028 proj.</span><span></span></div>
+          <div class="note"><b>Trend:</b> flat 2014&ndash;2016, climbing since 2017 as GPU servers spread.</div>
+        </div>
+      </div>
+      <p class="pull rv">&ldquo;reaching 176 TWh by 2023, representing 4.4% of total U.S. electricity consumption&rdquo;<small>Shehabi et al., 2024, p. 6</small></p>
+      <div class="note rv"><b>Caveat:</b> the 2,100 MW figure is an advocacy group&rsquo;s estimate (Montana Environmental Information Center).</div>
+      <div class="src rv">Szpaller (2025); Shehabi et al. (2024), Lawrence Berkeley National Laboratory</div>
+    </div>
+  </section>
+
+  <section class="ch" id="bill" data-scene="#2B1216" data-label="Bills" style="--accent: var(--rust)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 5 &middot; Who pays the bill</div>
+      <blockquote class="rv d1">Montana ratepayers should not be subsidizing those costs.</blockquote>
+      <cite class="rv d1">Ben Catton, Montana Environmental Information Center (Szpaller, 2025, para. 10)</cite>
+      <dl class="defs rv d2">
+        <div class="def"><dt>Ratepayer</dt><dd>A customer who pays a utility at regulated prices. NorthWestern is a monopoly, so customers can't switch.</dd></div>
+        <div class="def"><dt>Large load</dt><dd>A new customer needing 5+ MW. A draft 2027 bill would make the PSC protect other customers from these costs.</dd></div>
+      </dl>
+      <div class="src rv">Szpaller (2025); Szpaller (2026), Daily Montanan; Merriam-Webster (n.d.)</div>
+    </div>
+  </section>
+
+  <section class="ch" id="water" data-scene="#0B2229" data-label="Water" style="--accent: var(--teal)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 6 &middot; Water</div>
+      <h2 class="rv d1">The water <em>doesn't come back</em></h2>
+      <div class="split">
+        <div class="tank rv d2" role="img" aria-label="731 to 1,125 million cubic meters of water a year">
+          <div class="level">
+            <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q25 0 50 12 T100 12 T150 12 T200 12 T250 12 T300 12 T350 12 T400 12 V24 H0Z" fill="rgba(69,185,198,.2)"/></svg>
+          </div>
+          <div class="read">
+            <div class="n">731&ndash;1,125</div>
+            <b>million cubic meters of water a year</b>
+            <span class="muted">Estimated U.S. AI server water footprint, 2024&ndash;2030</span>
+          </div>
+        </div>
+        <div class="flow rv d2">
+          <div style="--c: var(--teal)"><i>1</i><span><b>On site.</b> Cooling the servers. The water evaporates.</span></div>
+          <div style="--c: var(--muted)"><i>2</i><span><b>Off site.</b> Power plants that make the data center's electricity.</span></div>
+          <div style="--c: var(--rust)"><i>3</i><span><b>Local concern.</b> Rep. Jane Gillette: agriculture depends on the same water.</span></div>
+          <div style="--c: var(--sage)"><i>4</i><span><b>Also:</b> 24&ndash;44 million tons of CO&#8322;e a year.</span></div>
+        </div>
+      </div>
+      <div class="eff rv">
+        <div class="n" style="--c: var(--amber)">&minus;12%<small>energy, at most</small></div>
+        <div class="n" style="--c: var(--teal)">&minus;32%<small>water, at most</small></div>
+        <p class="muted"><b style="color: var(--ink)">Efficiency helps, but only so much.</b> Advanced liquid cooling and better server use.</p>
+      </div>
+      <div class="note rv"><b>Caveat:</b> projections under different scenarios, not measurements.</div>
+      <div class="src rv">Xiao et al. (2025), Nature Sustainability; Li et al. (2025); Szpaller (2025)</div>
+    </div>
+  </section>
+
+  <section class="ch" id="other" data-scene="#121F18" data-label="Other side" style="--accent: var(--sage)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 7 &middot; The other side</div>
+      <h2 class="rv d1">What supporters <em>point to</em></h2>
+      <div class="sides">
+        <div class="side pro rv d2">
+          <h3>Arguments for</h3>
+          <ul>
+            <li><b>Jobs</b><span class="muted">A couple hundred ongoing, above-average-paying jobs. More come during construction (economist Jeff Michael).</span></li>
+            <li><b>Tax revenue</b><span class="muted">Notable property tax contributions.</span></li>
+            <li><b>Good location</b><span class="muted">A peer-reviewed study ranks Montana among the best states to build: abundant renewables, low water scarcity.</span><div class="states"><span>Texas</span><span class="mt">Montana</span><span>Nebraska</span><span>South Dakota</span></div></li>
+          </ul>
+        </div>
+        <div class="side con rv d2">
+          <h3>But the same study concludes</h3>
+          <q>the AI server industry is unlikely to meet its net-zero aspirations by 2030</q>
+          <cite style="color: inherit; opacity: .7">Xiao et al., 2025, p. 1541</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="verdict" data-scene="#0B1320" data-label="Verdict" style="--accent: var(--amber)">
+    <div class="wrap">
+      <div class="eyebrow rv">Chapter 8 &middot; Where the trip ends</div>
+      <h2 class="rv d1">Costs outweigh <em>the benefits</em></h2>
+      <div class="tiles">
+        <div class="tile" style="--c: var(--amber)">Grid</div>
+        <div class="tile" style="--c: var(--rust)">Bills</div>
+        <div class="tile" style="--c: var(--teal)">Water</div>
+        <div class="tile" style="--c: var(--sage)">Jobs</div>
+      </div>
+      <p class="pull rv">Montana&rsquo;s choices could set an example for other Western states where farms, towns, and rivers already compete for limited water.</p>
+      <div class="rv d2">
+        <div class="eyebrow" style="margin-bottom:14px">Questions I still have</div>
+        <ul class="ask">
+          <li>How much water would each proposed Montana data center actually use?</li>
+          <li>Will the PSC's new rules truly keep these costs off ordinary customers' bills?</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="sources" data-scene="#0E1626" data-label="Sources" style="--accent: var(--muted)">
+    <div class="wrap">
+      <div class="eyebrow">How trustworthy are my sources?</div>
+      <div class="trust">
+        <div style="--c: var(--sage)"><b>Peer-reviewed</b>Xiao et al., Nature Sustainability. Accepted Oct 2025. Cornell, Oxford, KTH, Concordia.</div>
+        <div style="--c: var(--amber)"><b>Required by Congress</b>Shehabi et al., Lawrence Berkeley National Laboratory. Energy Act of 2020.</div>
+        <div style="--c: var(--teal)"><b>State news</b>Daily Montanan, part of States Newsroom. News, not research.</div>
+      </div>
+      <div class="eyebrow">References</div>
+      <ol class="refs">
+        <li>Li, P., Yang, J., Islam, M. A., &amp; Ren, S. (2025). Making AI less &ldquo;thirsty.&rdquo; <i>Communications of the ACM, 68</i>(7), 54&ndash;61. <a href="https://doi.org/10.1145/3724499" target="_blank" rel="noopener">https://doi.org/10.1145/3724499</a></li>
+        <li>Merriam-Webster. (n.d.). Ratepayer. In <i>Merriam-Webster.com dictionary</i>. <a href="https://www.merriam-webster.com/dictionary/ratepayer" target="_blank" rel="noopener">https://www.merriam-webster.com/dictionary/ratepayer</a></li>
+        <li>Offutt, M. C., &amp; Zhu, L. (2025). <i>Data centers and their energy consumption: Frequently asked questions</i> (CRS Report No. R48646). Congressional Research Service. <a href="https://www.congress.gov/crs-product/R48646" target="_blank" rel="noopener">https://www.congress.gov/crs-product/R48646</a></li>
+        <li>Shehabi, A., Smith, S. J., Hubbard, A., Newkirk, A., Lei, N., Siddik, M. A. B., Holecek, B., Koomey, J., Masanet, E., &amp; Sartor, D. (2024). <i>2024 United States data center energy usage report</i> (LBNL-2001637). Lawrence Berkeley National Laboratory. <a href="https://doi.org/10.71468/P1WC7Q" target="_blank" rel="noopener">https://doi.org/10.71468/P1WC7Q</a></li>
+        <li>Szpaller, K. (2025, August 11). Montana PSC to take up data centers, AI. <i>Daily Montanan</i>. <a href="https://dailymontanan.com/2025/08/11/montana-psc-to-take-up-data-centers-ai/" target="_blank" rel="noopener">https://dailymontanan.com/2025/08/11/montana-psc-to-take-up-data-centers-ai/</a></li>
+        <li>Szpaller, K. (2026, September 9). Lawmakers don&rsquo;t want ratepayers saddled with data center costs. <i>Daily Montanan</i>. <a href="https://dailymontanan.com/2026/09/09/lawmakers-dont-want-ratepayers-saddled-with-data-center-costs/" target="_blank" rel="noopener">https://dailymontanan.com/2026/09/09/lawmakers-dont-want-ratepayers-saddled-with-data-center-costs/</a></li>
+        <li>U.S. Energy Information Administration. (n.d.). Power. In <i>Glossary</i>. Retrieved November 10, 2026, from <a href="https://www.eia.gov/tools/glossary/index.php?id=power" target="_blank" rel="noopener">https://www.eia.gov/tools/glossary/index.php?id=power</a></li>
+        <li>Xiao, T., Fuso Nerini, F., Matthews, H. D., Tavoni, M., &amp; You, F. (2025). Environmental impact and net-zero pathways for sustainable artificial intelligence servers in the USA. <i>Nature Sustainability, 8</i>(12), 1541&ndash;1553. <a href="https://doi.org/10.1038/s41893-025-01681-y" target="_blank" rel="noopener">https://doi.org/10.1038/s41893-025-01681-y</a></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const chapters = [...document.querySelectorAll('.ch')];
+  const trail = document.querySelector('.trail');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  chapters.forEach(ch => {
+    const a = document.createElement('a');
+    a.href = '#' + ch.id;
+    a.innerHTML = '<span>' + ch.dataset.label + '</span>';
+    a.setAttribute('aria-label', ch.dataset.label);
+    trail.appendChild(a);
+  });
+  const dots = [...trail.children];
+
+  let current = 0;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      current = chapters.indexOf(e.target);
+      document.body.style.setProperty('--scene', e.target.dataset.scene);
+      dots.forEach((d, i) => d.classList.toggle('on', i === current));
+    });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  chapters.forEach(c => io.observe(c));
+
+  const goTo = i => {
+    i = Math.max(0, Math.min(chapters.length - 1, i));
+    chapters[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+  document.getElementById('begin').addEventListener('click', () => goTo(1));
+  addEventListener('keydown', e => {
+    if (e.target.closest('input, textarea')) return;
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); goTo(current + 1); }
+    if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goTo(current - 1); }
+  });
+
+  // Night sky with stars, mountains and a power line carrying pulses of light
+  const cv = document.getElementById('sky');
+  const ctx = cv.getContext('2d');
+  let W, H, stars = [], ridge = [];
+  const size = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round(W * H / 5000) }, () => ({ x: Math.random() * W, y: Math.random() * H * .75, r: Math.random() * 1.3 + .2, p: Math.random() * 6.28 }));
+    ridge = [];
+    let y = H * .82;
+    for (let x = 0; x <= W + 40; x += 40) { y += (Math.random() - .5) * 60; y = Math.max(H * .7, Math.min(H * .9, y)); ridge.push([x, y]); }
+  };
+  size(); addEventListener('resize', size);
+
+  const towers = () => { const n = Math.max(3, Math.round(W / 320)); return Array.from({ length: n + 1 }, (_, i) => i * W / n); };
+  const sag = (x0, x1, y, t) => { const x = x0 + (x1 - x0) * t; return [x, y + Math.sin(Math.PI * t) * 26]; };
+
+  const draw = time => {
+    const t = time / 1000;
+    ctx.clearRect(0, 0, W, H);
+    const fade = Math.max(.25, 1 - scrollY / (H * 2.5));
+    for (const s of stars) {
+      ctx.globalAlpha = fade * (.45 + .55 * Math.sin(s.p + t * 1.3) ** 2);
+      ctx.fillStyle = '#EAF0F4';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = .9;
+    ctx.fillStyle = 'rgba(5,9,16,.7)';
+    ctx.beginPath(); ctx.moveTo(0, H);
+    ridge.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(W, H); ctx.fill();
+
+    const ty = H * .66, xs = towers();
+    ctx.globalAlpha = .55; ctx.strokeStyle = '#93A7B6'; ctx.lineWidth = 1;
+    xs.forEach(x => { ctx.beginPath(); ctx.moveTo(x - 10, H); ctx.lineTo(x, ty - 8); ctx.lineTo(x + 10, H); ctx.moveTo(x - 16, ty); ctx.lineTo(x + 16, ty); ctx.stroke(); });
+    for (let i = 0; i < xs.length - 1; i++) {
+      ctx.beginPath();
+      for (let k = 0; k <= 20; k++) { const [x, y] = sag(xs[i], xs[i + 1], ty, k / 20); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    if (!reduce) {
+      for (let i = 0; i < xs.length - 1; i++) {
+        const p = ((t * .35 + i * .37) % 1);
+        const [x, y] = sag(xs[i], xs[i + 1], ty, p);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 14);
+        g.addColorStop(0, 'rgba(242,165,65,.95)'); g.addColorStop(1, 'rgba(242,165,65,0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, 14, 0, 6.28); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+  // ~30 fps is plenty for twinkling stars and keeps the laptop cool during a live talk
+  let last = 0;
+  const loop = time => {
+    if (time - last > 33) { last = time; draw(time); }
+    requestAnimationFrame(loop);
+  };
+  if (reduce) requestAnimationFrame(draw); else requestAnimationFrame(loop);
+})();
+</script>
+
